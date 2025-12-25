@@ -1,0 +1,45 @@
+<template>
+  <view class="container">
+    <view v-for="question in questions" :key="question._id" class="question-item card" @tap="goToDetail(question._id)">
+      <view class="category-tag tag tag-primary">{{ question.category }}</view>
+      <text class="question-title">{{ question.title }}</text>
+    </view>
+    <view v-if="questions.length === 0" class="empty-state">
+      <text class="empty-text">暂无收藏题目</text>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from '../../composables/vue'
+import { getCollectedQuestions } from '../../api/question'
+import type { Question } from '../../types'
+
+const questions = ref<Question[]>([])
+
+const loadQuestions = async () => {
+  try {
+    const res = await getCollectedQuestions()
+    questions.value = res
+  } catch (error) {
+    console.error('加载收藏失败:', error)
+  }
+}
+
+const goToDetail = (id: string) => {
+  uni.navigateTo({ url: `/pages/detail/detail?id=${id}` })
+}
+
+onMounted(() => {
+  loadQuestions()
+})
+</script>
+
+<style scoped>
+.container { padding: 20rpx; }
+.question-item { margin-bottom: 20rpx; }
+.category-tag { margin-bottom: 12rpx; }
+.question-title { display: block; font-size: 28rpx; color: #303133; line-height: 1.6; }
+.empty-state { text-align: center; padding: 100rpx 0; }
+.empty-text { font-size: 28rpx; color: #909399; }
+</style>

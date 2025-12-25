@@ -1,0 +1,24 @@
+{
+  "name": "interview-learning-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "全栈面试题学习平台 - uniapp + Vue3 + Node + Express + MongoDB",
+  "scripts": {
+    "dev": "concurrently \"pnpm run dev:server\" \"pnpm run dev:admin\" \"pnpm run dev:uniapp\" --names \"SERVER,ADMIN,UNIAPP\" --prefix-colors \"blue,green,yellow\"",
+    "dev:server": "cd packages/server && pnpm run dev",
+    "dev:uniapp": "cd packages/uniapp && pnpm run dev:h5",
+    "dev:admin": "cd packages/admin && pnpm run dev",
+    "build:uniapp": "cd packages/uniapp && pnpm run build:h5",
+    "build:admin": "cd packages/admin && pnpm run build",
+    "build": "pnpm run build:admin",
+    "import": "cd packages/server && pnpm run import-data",
+    "start": "cd packages/server && pnpm start"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}
