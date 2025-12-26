@@ -6,7 +6,12 @@
         "navigationBarTitleText": "面试题学习"
       }
     },
-    
+    {
+      "path": "pages/category/category",
+      "style": {
+        "navigationBarTitleText": "题目分类"
+      }
+    },
     {
       "path": "pages/study/study",
       "style": {
