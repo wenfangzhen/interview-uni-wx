@@ -1,8 +1,8 @@
-<template>
+                                                <template>
   <view class="container">
     <!-- 欢迎区域 -->
     <view class="welcome-card card">
-      <text class="welcome-title">欢迎来到面试题学习平台</text>
+      <text class="welcome-title">欢迎来到成长平台</text>
       <text class="welcome-subtitle">全栈工程师必备技能学习</text>
     </view>
 

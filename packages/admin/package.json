@@ -1,7 +1,7 @@
 {
   "name": "interview-admin",
   "version": "1.0.0",
-  "description": "面试题学习平台后台管理系统",
+  "description": "成长平台后台管理系统",
   "type": "module",
   "scripts": {
     "dev": "vite",

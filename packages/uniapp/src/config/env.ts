@@ -11,14 +11,14 @@ interface EnvConfig {
 // 开发环境配置
 const development: EnvConfig = {
   API_BASE_URL: 'http://localhost:3000/api',
-  APP_NAME: '面试题学习平台(开发版)',
+  APP_NAME: '成长平台(开发版)',
   VERSION: '1.0.0-dev'
 }
 
 // 生产环境配置
 const production: EnvConfig = {
   API_BASE_URL: 'https://your-api-domain.com/api',
-  APP_NAME: '面试题学习平台',
+  APP_NAME: '成长平台',
   VERSION: '1.0.0'
 }
 

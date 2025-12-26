@@ -2,7 +2,7 @@
   "name": "interview-learning-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "全栈面试题学习平台 - uniapp + Vue3 + Node + Express + MongoDB",
+  "description": "全栈成长平台 - uniapp + Vue3 + Node + Express + MongoDB",
   "scripts": {
     "dev": "concurrently \"pnpm run dev:server\" \"pnpm run dev:admin\" \"pnpm run dev:uniapp\" --names \"SERVER,ADMIN,UNIAPP\" --prefix-colors \"blue,green,yellow\"",
     "dev:server": "cd packages/server && pnpm run dev",

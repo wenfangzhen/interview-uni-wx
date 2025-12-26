@@ -6,12 +6,7 @@
         "navigationBarTitleText": "面试题学习"
       }
     },
-    {
-      "path": "pages/category/category",
-      "style": {
-        "navigationBarTitleText": "题目分类"
-      }
-    },
+    
     {
       "path": "pages/study/study",
       "style": {
@@ -107,7 +102,7 @@
   },
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "面试题学习平台",
+    "navigationBarTitleText": "成长平台",
     "navigationBarBackgroundColor": "#FFFFFF",
     "backgroundColor": "#F8F8F8"
   }

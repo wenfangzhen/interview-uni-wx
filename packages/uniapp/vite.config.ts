@@ -8,7 +8,7 @@ export default defineConfig({
     __VUE_PROD_DEVTOOLS__: false
   },
   server: {
-    port: 8082,
+    port: 8866,
     host: '0.0.0.0',
     proxy: {
       '/api': {

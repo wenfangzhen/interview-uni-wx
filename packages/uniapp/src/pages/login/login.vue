@@ -2,7 +2,7 @@
   <view class="login-page">
     <view class="login-container">
       <view class="login-header">
-        <text class="title">面试题学习平台</text>
+        <text class="title">成长平台</text>
         <text class="subtitle">开始你的学习之旅</text>
       </view>
 

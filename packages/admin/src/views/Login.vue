@@ -2,7 +2,7 @@
   <div class="login-page">
     <div class="login-container">
       <div class="login-header">
-        <h1>面试题学习平台</h1>
+        <h1>成长平台</h1>
         <p>后台管理系统</p>
       </div>
 
