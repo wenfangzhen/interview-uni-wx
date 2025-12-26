@@ -1,4 +1,4 @@
-import { createSSRApp } from './composables/vue'
+import { createSSRApp } from './src/composables/vue'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import App from './App.vue'

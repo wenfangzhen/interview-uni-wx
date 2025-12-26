@@ -3,12 +3,27 @@ import uni from '@dcloudio/vite-plugin-uni'
 
 export default defineConfig({
   plugins: [uni()],
+  define: {
+    __VUE_OPTIONS_API__: true,
+    __VUE_PROD_DEVTOOLS__: false
+  },
   server: {
-    port: 8080,
+    port: 8082,
+    host: '0.0.0.0',
     proxy: {
       '/api': {
         target: 'http://localhost:3000',
-        changeOrigin: true
+        changeOrigin: true,
+        secure: false
+      }
+    }
+  },
+  build: {
+    target: 'es6',
+    cssCodeSplit: false,
+    rollupOptions: {
+      output: {
+        manualChunks: undefined
       }
     }
   }
