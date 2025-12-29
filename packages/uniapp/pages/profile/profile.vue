@@ -38,8 +38,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from '../../src/composables/vue'
-import { useUserStore } from '../../src/stores/user'
+import { ref, onMounted } from 'vue'
+import { useUserStore } from '../../stores/user'
 
 const userStore = useUserStore()
 const userName = ref(userStore.userName)

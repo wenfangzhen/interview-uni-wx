@@ -30,9 +30,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from '../../src/composables/vue'
-import { getTodos, createTodo, toggleTodoStatus, deleteTodo as deleteTodoApi } from '../../src/api/todo'
-import type { Todo } from '../../src/types'
+import { ref, onMounted } from 'vue'
+import { getTodos, createTodo, toggleTodoStatus, deleteTodo as deleteTodoApi } from '../../api/todo'
+import type { Todo } from '../../types'
 
 const todos = ref<Todo[]>([])
 const newTodoContent = ref('')

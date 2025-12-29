@@ -11,9 +11,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from '../../src/composables/vue'
-import { getCollectedQuestions } from '../../src/api/question'
-import type { Question } from '../../src/types'
+import { ref, onMounted } from 'vue'
+import { getCollectedQuestions } from '../../api/question'
+import type { Question } from '../../types'
 
 const questions = ref<Question[]>([])
 

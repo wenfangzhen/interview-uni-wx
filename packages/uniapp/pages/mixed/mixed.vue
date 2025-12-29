@@ -34,8 +34,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from '../../src/composables/vue'
-import { getRandomQuestions, getQuestions, getMasteredQuestions, getCollectedQuestions } from '../../src/api/question'
+import { ref, onMounted } from 'vue'
+import { getRandomQuestions, getQuestions, getMasteredQuestions, getCollectedQuestions } from '../../api/question'
 
 const stats = ref({ total: 0, mastered: 0, collected: 0 })
 

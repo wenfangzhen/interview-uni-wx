@@ -1,4 +1,4 @@
-<template>
+                                                <template>
   <view class="container">
     <!-- 欢迎区域 -->
     <view class="welcome-card card">
@@ -69,8 +69,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from '../../src/composables/vue'
-import { getQuestions, getCollectedQuestions, getMasteredQuestions, getCategories } from '../../src/api/question'
+import { ref, onMounted } from 'vue'
+import { getQuestions, getCollectedQuestions, getMasteredQuestions, getCategories } from '../../api/question'
 
 // 统计数据
 const stats = ref({

@@ -106,8 +106,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from '../../src/composables/vue'
-import { useUserStore } from '../../src/stores/user'
+import { ref } from 'vue'
+import { useUserStore } from '../../stores/user'
 
 const userStore = useUserStore()
 

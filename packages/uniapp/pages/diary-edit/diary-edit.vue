@@ -31,8 +31,8 @@
 
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
-import { ref } from '../../src/composables/vue'
-import { getDiaryById, createDiary, updateDiary, deleteDiary as deleteDiaryApi } from '../../src/api/diary'
+import { ref } from 'vue'
+import { getDiaryById, createDiary, updateDiary, deleteDiary as deleteDiaryApi } from '../../api/diary'
 
 const diaryId = ref<string>('')
 const formData = ref({

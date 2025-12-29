@@ -55,9 +55,9 @@
 
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
-import { ref, computed } from '../../src/composables/vue'
-import { getRandomQuestionsByCategory, updateQuestionStatus } from '../../src/api/question'
-import type { Question, CategoryType } from '../../src/types'
+import { ref, computed } from 'vue'
+import { getRandomQuestionsByCategory, updateQuestionStatus } from '../../api/question'
+import type { Question, CategoryType } from '../../types'
 
 const questions = ref<Question[]>([])
 const currentIndex = ref(0)

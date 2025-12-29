@@ -18,9 +18,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from '../../src/composables/vue'
-import { getDiaries } from '../../src/api/diary'
-import type { Diary, PaginationResponse } from '../../src/types'
+import { ref, onMounted } from 'vue'
+import { getDiaries } from '../../api/diary'
+import type { Diary, PaginationResponse } from '../../types'
 
 const diaries = ref<Diary[]>([])
 

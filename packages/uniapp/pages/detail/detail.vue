@@ -32,9 +32,9 @@
 
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
-import { ref } from '../../src/composables/vue'
-import { getQuestionById, updateQuestionStatus } from '../../src/api/question'
-import type { Question } from '../../src/types'
+import { ref } from 'vue'
+import { getQuestionById, updateQuestionStatus } from '../../api/question'
+import type { Question } from '../../types'
 
 const question = ref<Question | null>(null)
 

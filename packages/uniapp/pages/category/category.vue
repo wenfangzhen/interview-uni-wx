@@ -30,9 +30,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from '../../src/composables/vue'
-import { getCategories } from '../../src/api/question'
-import type { CategoryType } from '../../src/types'
+import { ref, onMounted } from 'vue'
+import { getCategories } from '../../api/question'
+import type { CategoryType } from '../../types'
 
 // 分类列表
 const categories = ref<{ name: string; count: number }[]>([])
