@@ -1,7 +1,7 @@
 <template>
   <el-container class="layout-container">
     <el-aside width="200px" class="sidebar">
-      <div class="logo">面试题管理</div>
+      <div class="logo">成长管理</div>
       <el-menu
         :default-active="activeMenu"
         router
@@ -26,13 +26,27 @@
           <el-icon><List /></el-icon>
           <span>待办事项</span>
         </el-menu-item>
+        <el-sub-menu index="accounting">
+          <template #title>
+            <el-icon><Wallet /></el-icon>
+            <span>记账管理</span>
+          </template>
+          <el-menu-item index="/accounting">
+            <el-icon><Document /></el-icon>
+            <span>记录管理</span>
+          </el-menu-item>
+          <el-menu-item index="/accounting/stats">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>统计分析</span>
+          </el-menu-item>
+        </el-sub-menu>
       </el-menu>
     </el-aside>
 
     <el-container>
       <el-header class="header">
         <div class="header-left">
-          <h2>面试题管理平台</h2>
+          <h2>成长管理平台</h2>
         </div>
         <div class="header-right">
           <el-dropdown @command="handleCommand">
@@ -61,7 +75,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
-import { DataAnalysis, Document, Reading, List, ArrowDown } from '@element-plus/icons-vue'
+import { DataAnalysis, Document, Reading, List, ArrowDown, Wallet } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const activeMenu = ref('dashboard')

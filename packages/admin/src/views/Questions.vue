@@ -20,6 +20,9 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="关键词">
+          <el-input v-model="searchForm.keyword" placeholder="搜索标题或备注" clearable />
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
           <el-button @click="handleReset">重置</el-button>
@@ -30,6 +33,12 @@
       <el-table :data="questionList" stripe v-loading="loading">
         <el-table-column prop="title" label="题目标题" min-width="300" />
         <el-table-column prop="category" label="分类" width="150" />
+        <el-table-column label="备注" width="200">
+          <template #default="{ row }">
+            <el-text v-if="row.note" class="note-text" truncated>{{ row.note }}</el-text>
+            <el-text v-else type="info">暂无备注</el-text>
+          </template>
+        </el-table-column>
         <el-table-column label="创建时间" width="200">
           <template #default="{ row }">
             {{ formatDate(row.createdAt) }}
@@ -69,7 +78,7 @@ const router = useRouter()
 const loading = ref(false)
 const questionList = ref<any[]>([])
 const categories = ref<any[]>([])
-const searchForm = ref({ category: '' })
+const searchForm = ref({ category: '', keyword: '' })
 const pagination = ref({
   page: 1,
   pageSize: 20,
@@ -83,7 +92,8 @@ const loadQuestions = async () => {
     const params = {
       page: pagination.value.page,
       pageSize: pagination.value.pageSize,
-      ...(searchForm.value.category && { category: searchForm.value.category })
+      ...(searchForm.value.category && { category: searchForm.value.category }),
+      ...(searchForm.value.keyword && { keyword: searchForm.value.keyword })
     }
     const res = await getQuestions(params)
     questionList.value = res.data.list
@@ -114,6 +124,7 @@ const handleSearch = () => {
 // 重置
 const handleReset = () => {
   searchForm.value.category = ''
+  searchForm.value.keyword = ''
   handleSearch()
 }
 
@@ -174,5 +185,10 @@ onMounted(() => {
 .pagination {
   margin-top: 20px;
   justify-content: flex-end;
+}
+
+.note-text {
+  color: #606266;
+  font-style: italic;
 }
 </style>

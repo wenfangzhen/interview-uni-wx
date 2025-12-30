@@ -3,7 +3,7 @@
     {
       "path": "pages/index/index",
       "style": {
-        "navigationBarTitleText": "面试题学习"
+        "navigationBarTitleText": "成长学习"
       }
     },
     {
@@ -79,9 +79,22 @@
       }
     },
     {
-      "path": "pages/debug/debug",
+      "path": "pages/accounting/accounting",
       "style": {
-        "navigationBarTitleText": "API调试"
+        "navigationBarTitleText": "记账本"
+      }
+    },
+    {
+      "path": "pages/accounting/add-record",
+      "style": {
+        "navigationBarTitleText": "添加记录"
+      }
+    },
+    {
+      "path": "pages/login/login",
+      "style": {
+        "navigationBarTitleText": "登录注册",
+        "navigationStyle": "custom"
       }
     }
   ],
@@ -102,6 +115,12 @@
 				"iconPath": "static/tabbar/category.png",
 				"selectedIconPath": "static/tabbar/category.png",
         "text": "分类"
+      },
+      {
+        "pagePath": "pages/accounting/accounting",
+				"iconPath": "static/tabbar/accounting.png",
+				"selectedIconPath": "static/tabbar/accounting.png",
+        "text": "记账"
       },
       {
         "pagePath": "pages/profile/profile",

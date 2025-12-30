@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API 调试工具</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        .result { margin-top: 10px; padding: 10px; background: #f5f5f5; white-space: pre-wrap; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <h1>API 调试工具</h1>
+    
+    <div class="test-section">
+        <h3>基础连接测试</h3>
+        <button onclick="testHealth()">测试健康检查</button>
+        <button onclick="testApi()">测试 API 路由</button>
+        <button onclick="testAdminRoute()">测试管理员路由</button>
+        <div id="basic-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>认证测试</h3>
+        <input type="text" id="token" placeholder="输入 JWT Token" style="width: 300px;">
+        <button onclick="testWithAuth()">测试认证接口</button>
+        <div id="auth-result" class="result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+        
+        async function makeRequest(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    }
+                });
+                
+                const data = await response.json();
+                return {
+                    status: response.status,
+                    data: data,
+                    success: response.ok
+                };
+            } catch (error) {
+                return {
+                    status: 0,
+                    data: { message: error.message },
+                    success: false
+                };
+            }
+        }
+        
+        function displayResult(elementId, result) {
+            const element = document.getElementById(elementId);
+            const className = result.success ? 'success' : 'error';
+            element.className = `result ${className}`;
+            element.textContent = JSON.stringify(result, null, 2);
+        }
+        
+        async function testHealth() {
+            const result = await makeRequest(`${API_BASE}/health`);
+            displayResult('basic-result', result);
+        }
+        
+        async function testApi() {
+            const result = await makeRequest(`${API_BASE}/api/test`);
+            displayResult('basic-result', result);
+        }
+        
+        async function testAdminRoute() {
+            const result = await makeRequest(`${API_BASE}/api/admin/test`);
+            displayResult('basic-result', result);
+        }
+        
+        async function testWithAuth() {
+            const token = document.getElementById('token').value;
+            if (!token) {
+                alert('请输入 JWT Token');
+                return;
+            }
+            
+            const result = await makeRequest(`${API_BASE}/api/admin/users`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            displayResult('auth-result', result);
+        }
+    </script>
+</body>
+</html>

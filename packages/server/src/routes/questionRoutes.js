@@ -23,4 +23,7 @@ router.delete('/questions/:id', questionController.deleteQuestion)
 // 分类路由
 router.get('/categories', questionController.getCategories)
 
+// 统计路由
+router.get('/stats', questionController.getStats)
+
 export default router

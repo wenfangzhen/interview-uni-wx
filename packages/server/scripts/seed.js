@@ -8,11 +8,11 @@ import WrongQuestion from '../src/models/WrongQuestion.js'
 dotenv.config()
 
 /**
- * 精选面试题种子数据
+ * 精选成长种子数据
  * 每道题都是独特的，不使用循环生成
  */
 
-// 精选面试题数据
+// 精选成长数据
 const questions = [
   // HTML 相关题目
   {

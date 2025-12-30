@@ -9,6 +9,8 @@ import todoRoutes from './routes/todoRoutes.js'
 import authRoutes from './routes/authRoutes.js'
 import wrongQuestionRoutes from './routes/wrongQuestionRoutes.js'
 import reviewRoutes from './routes/reviewRoutes.js'
+import accountingRoutes from './routes/accountingRoutes.js'
+import adminAccountingRoutes from './routes/adminAccountingRoutes.js'
 
 // 加载环境变量
 dotenv.config()
@@ -28,6 +30,8 @@ app.use('/api', diaryRoutes)
 app.use('/api', todoRoutes)
 app.use('/api', wrongQuestionRoutes)
 app.use('/api', reviewRoutes)
+app.use('/api', accountingRoutes)
+app.use('/api', adminAccountingRoutes)
 
 // 健康检查路由
 app.get('/health', (req, res) => {
@@ -37,6 +41,21 @@ app.get('/health', (req, res) => {
     data: {
       status: 'healthy',
       timestamp: new Date().toISOString()
+    }
+  })
+})
+
+// 测试路由 - 检查管理员路由是否正常
+app.get('/api/test', (req, res) => {
+  res.json({
+    code: 200,
+    message: 'API 路由正常',
+    data: {
+      availableRoutes: [
+        '/api/admin/users',
+        '/api/admin/accounting/records',
+        '/api/admin/accounting/stats/monthly'
+      ]
     }
   })
 })

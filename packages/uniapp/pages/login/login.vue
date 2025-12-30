@@ -48,15 +48,28 @@
 
         <view class="quick-login">
           <view class="divider">
-            <text>快速登录</text>
+            <text>一键登录</text>
           </view>
           <view class="quick-buttons">
-            <button class="btn-quick" @click="quickLogin('testuser')">
-              测试账号
+            <!-- #ifdef MP-WEIXIN -->
+            <button class="btn-quick wx-login" @click="handleWxLogin">
+              <text class="quick-icon">🟢</text>
+              <text>微信登录</text>
             </button>
-            <button class="btn-quick" @click="quickLogin('demo')">
-              Demo
-            </button>
+            <!-- #endif -->
+          </view>
+          <view class="test-accounts">
+            <view class="divider">
+              <text>测试账号</text>
+            </view>
+            <view class="quick-buttons">
+              <button class="btn-quick admin-btn" @click="quickLogin('admin')">
+                管理员登录
+              </button>
+              <button class="btn-quick test-btn" @click="quickLogin('testuser')">
+                测试用户
+              </button>
+            </view>
           </view>
         </view>
       </view>
@@ -206,6 +219,25 @@ const quickLogin = (username: string) => {
   loginForm.value.password = '123456'
   handleLogin()
 }
+
+// 微信一键登录
+const handleWxLogin = async () => {
+  loading.value = true
+  try {
+    await userStore.wxLogin()
+    uni.showToast({ title: '微信登录成功', icon: 'success' })
+    setTimeout(() => {
+      uni.reLaunch({ url: '/pages/index/index' })
+    }, 500)
+  } catch (error: any) {
+    uni.showToast({
+      title: error.message || '微信登录失败',
+      icon: 'none'
+    })
+  } finally {
+    loading.value = false
+  }
+}
 </script>
 
 <style scoped>
@@ -283,13 +315,13 @@ const quickLogin = (username: string) => {
 }
 
 .form-item {
-  margin-bottom: 32rpx;
+  margin-bottom: 24rpx;
 }
 
 .input {
   width: 100%;
-  height: 88rpx;
-  padding: 0 32rpx;
+  height: 72rpx;
+  padding: 0 24rpx;
   font-size: 28rpx;
   background: #f5f5f5;
   border-radius: 12rpx;
@@ -308,11 +340,11 @@ const quickLogin = (username: string) => {
 
 .btn-primary {
   width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
+  height: 72rpx;
+  line-height: 72rpx;
   background: #667eea;
   color: white;
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: bold;
   border-radius: 12rpx;
   border: none;
@@ -370,5 +402,31 @@ const quickLogin = (username: string) => {
 
 .btn-quick::after {
   border: none;
+}
+
+.wx-login {
+  background: #07c160;
+  color: white;
+  border-color: #07c160;
+}
+
+.quick-icon {
+  margin-right: 8rpx;
+}
+
+.test-accounts {
+  margin-top: 32rpx;
+}
+
+.admin-btn {
+  background: #e74c3c;
+  color: white;
+  border-color: #e74c3c;
+}
+
+.test-btn {
+  background: #3498db;
+  color: white;
+  border-color: #3498db;
 }
 </style>

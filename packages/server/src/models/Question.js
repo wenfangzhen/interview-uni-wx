@@ -57,6 +57,12 @@ const questionSchema = new mongoose.Schema({
     default: 3,
     min: 1,
     max: 5
+  },
+  // 备注信息
+  note: {
+    type: String,
+    default: '',
+    trim: true
   }
 }, {
   timestamps: true, // 自动添加 createdAt 和 updatedAt

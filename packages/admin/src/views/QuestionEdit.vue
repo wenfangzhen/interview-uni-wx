@@ -79,6 +79,15 @@
           <el-button link @click="previewField = 'codeExample'">预览</el-button>
         </el-form-item>
 
+        <el-form-item label="备注信息" prop="note">
+          <el-input
+            v-model="form.note"
+            type="textarea"
+            :rows="4"
+            placeholder="可选：添加题目相关的备注信息，如出题背景、注意事项等"
+          />
+        </el-form-item>
+
         <el-form-item>
           <el-button type="primary" @click="handleSubmit" :loading="submitting">提交</el-button>
           <el-button @click="handleBack">取消</el-button>
@@ -127,7 +136,8 @@ const form = ref({
   detailAnswer: '',
   principle: '',
   practicalUse: '',
-  codeExample: ''
+  codeExample: '',
+  note: ''
 })
 
 const rules = {

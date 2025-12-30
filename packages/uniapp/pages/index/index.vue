@@ -67,9 +67,9 @@
           <text class="quick-icon">📋</text>
           <text class="quick-name">待办事项</text>
         </view>
-        <view class="quick-item card" @tap="goToDebug">
-          <text class="quick-icon">🔍</text>
-          <text class="quick-name">API调试</text>
+        <view class="quick-item card" @tap="goToAccounting">
+          <text class="quick-icon">💰</text>
+          <text class="quick-name">记账</text>
         </view>
       </view>
     </view>
@@ -151,9 +151,9 @@ const goToTodo = () => {
   uni.navigateTo({ url: '/pages/todo/todo' })
 }
 
-// 跳转到调试页面
-const goToDebug = () => {
-  uni.navigateTo({ url: '/pages/debug/debug' })
+// 跳转到记账页面
+const goToAccounting = () => {
+  uni.switchTab({ url: '/pages/accounting/accounting' })
 }
 
 onMounted(() => {

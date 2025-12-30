@@ -50,6 +50,18 @@ const routes: RouteRecordRaw[] = [
         name: 'Todos',
         component: () => import('../views/Todos.vue'),
         meta: { title: '待办事项' }
+      },
+      {
+        path: '/accounting',
+        name: 'Accounting',
+        component: () => import('../views/Accounting.vue'),
+        meta: { title: '记账管理' }
+      },
+      {
+        path: '/accounting/stats',
+        name: 'AccountingStats',
+        component: () => import('../views/AccountingStats.vue'),
+        meta: { title: '记账统计' }
       }
     ]
   }

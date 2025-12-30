@@ -6,11 +6,18 @@ import UserQuestionStatus from '../models/UserQuestionStatus.js'
  */
 export const getQuestions = async (req, res) => {
   try {
-    const { category, page = 1, pageSize = 20 } = req.query
+    const { category, keyword, page = 1, pageSize = 20 } = req.query
     const userId = req.query.userId || 'default-user-001'
 
     // 构建查询条件
-    const filter = category ? { category } : {}
+    const filter = {}
+    if (category) filter.category = category
+    if (keyword) {
+      filter.$or = [
+        { title: { $regex: keyword, $options: 'i' } },
+        { note: { $regex: keyword, $options: 'i' } }
+      ]
+    }
 
     // 计算分页
     const skip = (page - 1) * pageSize
@@ -452,6 +459,50 @@ export const updateQuestion = async (req, res) => {
     res.status(500).json({
       code: 500,
       message: error.message || '服务器错误',
+      data: null
+    })
+  }
+}
+
+/**
+ * 获取统计数据（后台管理使用）
+ */
+export const getStats = async (req, res) => {
+  try {
+    // 题目总数
+    const totalQuestions = await Question.countDocuments()
+    
+    // 分类数量
+    const categories = await Question.distinct('category')
+    const totalCategories = categories.length
+    
+    // 今日新增题目
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const todayQuestions = await Question.countDocuments({
+      createdAt: { $gte: today }
+    })
+    
+    // 有备注的题目数量
+    const notedQuestions = await UserQuestionStatus.countDocuments({
+      note: { $ne: '' }
+    })
+
+    res.json({
+      code: 200,
+      message: '获取成功',
+      data: {
+        totalQuestions,
+        totalCategories,
+        todayQuestions,
+        notedQuestions
+      }
+    })
+  } catch (error) {
+    console.error('获取统计数据失败:', error)
+    res.status(500).json({
+      code: 500,
+      message: '服务器错误',
       data: null
     })
   }

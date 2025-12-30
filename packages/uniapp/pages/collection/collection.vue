@@ -28,7 +28,7 @@ const loadQuestions = async () => {
 }
 
 const goToDetail = (id: string) => {
-  uni.navigateTo({ url: `/pages/detail/detail?id=${id}` })
+  uni.navigateTo({ url: `/pages/detail/detail?id=${id}&source=collected` })
 }
 
 onMounted(() => {
@@ -37,11 +37,70 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.container { padding: 20rpx; }
-.question-item { margin-bottom: 20rpx; }
-.category-tag { margin-bottom: 12rpx; }
-.question-title { display: block; font-size: 28rpx; color: #303133; line-height: 1.6; }
-.note-text { display: block; font-size: 24rpx; color: #909399; margin-top: 8rpx; }
-.empty-state { text-align: center; padding: 100rpx 0; }
-.empty-text { font-size: 28rpx; color: #909399; }
+.container { 
+  padding: 20rpx; 
+}
+
+.question-item { 
+  margin-bottom: 20rpx; 
+  padding: 30rpx;
+  background: white;
+  border-radius: 12rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.question-item:active {
+  transform: scale(0.98);
+  box-shadow: 0 1rpx 4rpx rgba(0, 0, 0, 0.1);
+}
+
+.category-tag { 
+  display: inline-block;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  color: white;
+  margin-bottom: 12rpx; 
+}
+
+.tag-primary {
+  background: #007aff;
+}
+
+.question-title { 
+  display: block; 
+  font-size: 28rpx; 
+  color: #303133; 
+  line-height: 1.6; 
+  margin-bottom: 8rpx;
+  font-weight: 500;
+}
+
+.note-text { 
+  display: block; 
+  font-size: 24rpx; 
+  color: #909399; 
+  margin-top: 8rpx; 
+  background: #e3f2fd;
+  padding: 12rpx;
+  border-radius: 6rpx;
+  border-left: 3rpx solid #2196f3;
+}
+
+.empty-state { 
+  text-align: center; 
+  padding: 100rpx 0; 
+}
+
+.empty-text { 
+  font-size: 28rpx; 
+  color: #909399; 
+}
+
+.card {
+  background: white;
+  border-radius: 12rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
 </style>
