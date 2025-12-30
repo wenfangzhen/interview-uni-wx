@@ -42,8 +42,8 @@
         :class="{ completed: todo.completed }"
       >
         <!-- 待办内容区 -->
-        <view class="todo-content" @tap="toggleComplete(todo)">
-          <view class="checkbox" :class="{ checked: todo.completed }">
+        <view class="todo-content">
+          <view class="checkbox" :class="{ checked: todo.completed }" @tap="toggleComplete(todo)">
             <text v-if="todo.completed" class="check-icon">✓</text>
           </view>
           <view class="content-text">
@@ -55,8 +55,9 @@
               <text class="priority" :class="'priority-' + todo.priority">
                 {{ getPriorityText(todo.priority) }}
               </text>
-              <text v-if="todo.deadline" class="deadline">
-                {{ formatDate(todo.deadline) }}
+              <text v-if="todo.deadline" class="deadline" :class="{ overdue: isOverdue(todo.deadline) }">
+                <text class="deadline-icon">📅</text>
+                {{ formatDateTime(todo.deadline) }}
               </text>
             </view>
           </view>
@@ -64,6 +65,13 @@
 
         <!-- 操作按钮 -->
         <view class="todo-actions">
+          <button 
+            class="action-btn complete-btn" 
+            :class="{ completed: todo.completed }"
+            @tap="toggleComplete(todo)"
+          >
+            {{ todo.completed ? '取消完成' : '标记完成' }}
+          </button>
           <button class="action-btn edit-btn" @tap="editTodo(todo)">编辑</button>
           <button class="action-btn delete-btn" @tap="deleteTodoItem(todo)">删除</button>
         </view>
@@ -94,7 +102,7 @@
               v-model="formData.content" 
               class="textarea"
               placeholder="请输入待办内容"
-              maxlength="200"
+              maxlength="100"
             />
           </view>
 
@@ -123,23 +131,46 @@
               v-model="formData.note" 
               class="textarea"
               placeholder="请输入备注信息"
-              maxlength="500"
+              maxlength="100"
             />
           </view>
 
-          <!-- 截止日期 -->
+          <!-- 截止日期和时间 -->
           <view class="form-item">
             <text class="label">截止日期</text>
-            <picker 
-              mode="date" 
-              :value="formData.deadline" 
-              @change="onDateChange"
-              class="date-picker"
-            >
-              <view class="picker-text">
-                {{ formData.deadline || '请选择截止日期' }}
+            <view class="datetime-container">
+              <view class="datetime-row">
+                <text class="datetime-label">日期：</text>
+                <picker 
+                  mode="date" 
+                  :value="formData.deadlineDate" 
+                  @change="onDateChange"
+                  class="datetime-picker"
+                >
+                  <view class="picker-text" :class="{ placeholder: !formData.deadlineDate }">
+                    {{ formatDateDisplay(formData.deadlineDate) || '选择日期' }}
+                  </view>
+                </picker>
               </view>
-            </picker>
+              <view class="datetime-row">
+                <text class="datetime-label">时间：</text>
+                <picker 
+                  mode="time" 
+                  :value="formData.deadlineTime" 
+                  @change="onTimeChange"
+                  class="datetime-picker"
+                >
+                  <view class="picker-text" :class="{ placeholder: !formData.deadlineTime }">
+                    {{ formData.deadlineTime || '选择时间' }}
+                  </view>
+                </picker>
+              </view>
+              <view v-if="formData.deadlineDate || formData.deadlineTime" class="datetime-preview">
+                <text class="preview-label">预览：</text>
+                <text class="preview-text">{{ getDateTimePreview() }}</text>
+                <button class="clear-btn" @tap="clearDateTime">清除</button>
+              </view>
+            </view>
           </view>
         </view>
 
@@ -172,7 +203,8 @@ const formData = ref({
   content: '',
   priority: 'medium' as 'low' | 'medium' | 'high',
   note: '',
-  deadline: ''
+  deadlineDate: '',
+  deadlineTime: ''
 })
 
 const editingTodo = ref<Todo | null>(null)
@@ -227,11 +259,22 @@ const showAddModal = () => {
 const editTodo = (todo: Todo) => {
   isEdit.value = true
   editingTodo.value = todo
+  
+  // 解析日期时间
+  let deadlineDate = ''
+  let deadlineTime = ''
+  if (todo.deadline) {
+    const date = new Date(todo.deadline)
+    deadlineDate = date.toISOString().split('T')[0]
+    deadlineTime = date.toTimeString().slice(0, 5)
+  }
+  
   formData.value = {
     content: todo.content,
     priority: todo.priority,
     note: todo.note || '',
-    deadline: todo.deadline || ''
+    deadlineDate,
+    deadlineTime
   }
   showModal.value = true
 }
@@ -248,13 +291,54 @@ const resetForm = () => {
     content: '',
     priority: 'medium',
     note: '',
-    deadline: ''
+    deadlineDate: '',
+    deadlineTime: ''
   }
 }
 
 // 日期选择
 const onDateChange = (e: any) => {
-  formData.value.deadline = e.detail.value
+  formData.value.deadlineDate = e.detail.value
+}
+
+// 时间选择
+const onTimeChange = (e: any) => {
+  formData.value.deadlineTime = e.detail.value
+}
+
+// 清除日期时间
+const clearDateTime = () => {
+  formData.value.deadlineDate = ''
+  formData.value.deadlineTime = ''
+}
+
+// 获取日期时间预览
+const getDateTimePreview = () => {
+  const { deadlineDate, deadlineTime } = formData.value
+  if (!deadlineDate && !deadlineTime) return ''
+  
+  if (deadlineDate && deadlineTime) {
+    const datetime = new Date(`${deadlineDate}T${deadlineTime}`)
+    return datetime.toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      weekday: 'short'
+    })
+  } else if (deadlineDate) {
+    const date = new Date(deadlineDate)
+    return date.toLocaleDateString('zh-CN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      weekday: 'short'
+    })
+  } else if (deadlineTime) {
+    return `今天 ${deadlineTime}`
+  }
+  return ''
 }
 
 // 保存待办
@@ -265,11 +349,26 @@ const saveTodo = async () => {
   }
 
   try {
+    // 组合日期时间
+    let deadline: string | undefined
+    const { deadlineDate, deadlineTime } = formData.value
+    
+    if (deadlineDate || deadlineTime) {
+      if (deadlineDate && deadlineTime) {
+        deadline = `${deadlineDate}T${deadlineTime}:00`
+      } else if (deadlineDate) {
+        deadline = `${deadlineDate}T23:59:59`
+      } else if (deadlineTime) {
+        const today = new Date().toISOString().split('T')[0]
+        deadline = `${today}T${deadlineTime}:00`
+      }
+    }
+
     const todoData = {
       content: formData.value.content.trim(),
       priority: formData.value.priority,
       note: formData.value.note.trim(),
-      deadline: formData.value.deadline || undefined,
+      deadline,
       completed: false
     }
 
@@ -330,8 +429,19 @@ const getPriorityText = (priority: string) => {
   return map[priority as keyof typeof map] || '中'
 }
 
-// 格式化日期
-const formatDate = (dateString: string) => {
+// 格式化日期显示（用于picker显示）
+const formatDateDisplay = (dateString: string) => {
+  if (!dateString) return ''
+  const date = new Date(dateString)
+  return date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })
+}
+
+// 格式化日期时间
+const formatDateTime = (dateString: string) => {
   if (!dateString) return ''
   const date = new Date(dateString)
   const now = new Date()
@@ -341,11 +451,41 @@ const formatDate = (dateString: string) => {
   const diffTime = targetDate.getTime() - today.getTime()
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
   
-  if (diffDays === 0) return '今天'
-  if (diffDays === 1) return '明天'
-  if (diffDays === -1) return '昨天'
-  if (diffDays > 0) return `${diffDays}天后`
-  return `${Math.abs(diffDays)}天前`
+  const timeStr = date.toLocaleTimeString('zh-CN', { 
+    hour: '2-digit', 
+    minute: '2-digit',
+    hour12: false 
+  })
+  
+  // 如果是今天、明天、昨天，直接返回相对时间
+  if (diffDays === 0) return `今天 ${timeStr}`
+  if (diffDays === 1) return `明天 ${timeStr}`
+  if (diffDays === -1) return `昨天 ${timeStr}`
+  
+  // 其他情况显示完整的中文日期
+  const fullDateStr = date.toLocaleDateString('zh-CN', {
+    month: 'long',
+    day: 'numeric'
+  })
+  
+  if (diffDays > 0 && diffDays <= 7) return `${fullDateStr} ${timeStr}`
+  if (diffDays < 0 && diffDays >= -7) return `${fullDateStr} ${timeStr}`
+  
+  // 超过一周的显示年月日
+  const yearDateStr = date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })
+  return `${yearDateStr} ${timeStr}`
+}
+
+// 检查是否过期
+const isOverdue = (dateString: string) => {
+  if (!dateString) return false
+  const deadline = new Date(dateString)
+  const now = new Date()
+  return deadline < now
 }
 
 // 页面生命周期
@@ -445,11 +585,12 @@ onShow(() => {
   transition: all 0.3s;
   flex-shrink: 0;
   margin-top: 4rpx;
+  cursor: pointer;
 }
 
 .checkbox.checked {
-  background: #409EFF;
-  border-color: #409EFF;
+  background: #67C23A;
+  border-color: #67C23A;
 }
 
 .check-icon {
@@ -468,6 +609,7 @@ onShow(() => {
   color: #333;
   line-height: 1.4;
   margin-bottom: 8rpx;
+  font-weight: 500;
 }
 
 .todo-title.completed {
@@ -481,12 +623,17 @@ onShow(() => {
   color: #666;
   margin-bottom: 12rpx;
   line-height: 1.4;
+  background: #f8f9fa;
+  padding: 8rpx 12rpx;
+  border-radius: 6rpx;
+  border-left: 3rpx solid #409EFF;
 }
 
 .todo-meta {
   display: flex;
   align-items: center;
   gap: 20rpx;
+  flex-wrap: wrap;
 }
 
 .priority {
@@ -494,6 +641,7 @@ onShow(() => {
   padding: 4rpx 12rpx;
   border-radius: 20rpx;
   color: white;
+  font-weight: 500;
 }
 
 .priority-low {
@@ -509,21 +657,50 @@ onShow(() => {
 }
 
 .deadline {
-  font-size: 22rpx;
-  color: #909399;
+  font-size: 24rpx;
+  color: #606266;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 4rpx 8rpx;
+  background: #f0f9ff;
+  border-radius: 12rpx;
+  border: 1rpx solid #e1f5fe;
+}
+
+.deadline.overdue {
+  color: #F56C6C;
+  background: #fef0f0;
+  border-color: #fde2e2;
+}
+
+.deadline-icon {
+  font-size: 20rpx;
 }
 
 .todo-actions {
   display: flex;
-  gap: 16rpx;
+  gap: 12rpx;
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .action-btn {
-  padding: 8rpx 20rpx;
+  padding: 12rpx 24rpx;
   border-radius: 20rpx;
   font-size: 24rpx;
   border: none;
+  transition: all 0.3s;
+  min-width: 120rpx;
+}
+
+.complete-btn {
+  background: #67C23A;
+  color: white;
+}
+
+.complete-btn.completed {
+  background: #909399;
 }
 
 .edit-btn {
@@ -534,6 +711,10 @@ onShow(() => {
 .delete-btn {
   background: #F56C6C;
   color: white;
+}
+
+.action-btn:active {
+  transform: scale(0.95);
 }
 
 /* 弹窗样式 */
@@ -547,7 +728,7 @@ onShow(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 100;
 }
 
 .modal-content {
@@ -555,7 +736,9 @@ onShow(() => {
   max-width: 600rpx;
   background: white;
   border-radius: 16rpx;
-  overflow: hidden;
+  overflow: visible;
+  position: relative;
+  z-index: 101;
 }
 
 .modal-header {
@@ -595,8 +778,8 @@ onShow(() => {
 
 .textarea {
   width: 100%;
-  min-height: 120rpx;
-  padding: 16rpx;
+  height: 100rpx;
+  padding:0rpx 16rpx;
   border: 1rpx solid #ddd;
   border-radius: 8rpx;
   font-size: 28rpx;
@@ -636,6 +819,82 @@ onShow(() => {
   border-radius: 8rpx;
   font-size: 28rpx;
   color: #333;
+}
+
+.picker-text.placeholder {
+  color: #999;
+}
+
+/* 日期时间选择器样式 */
+.datetime-container {
+  border: 1rpx solid #ddd;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.datetime-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.datetime-row:last-child {
+  border-bottom: none;
+}
+
+.datetime-label {
+  width: 80rpx;
+  font-size: 26rpx;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.datetime-picker {
+  flex: 1;
+  position: relative;
+  z-index: 102;
+}
+
+.datetime-picker .picker-text {
+  padding: 16rpx;
+  border: 1rpx solid #ddd;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  color: #333;
+  background: white;
+  position: relative;
+}
+
+.datetime-preview {
+  background: #f8f9fa;
+  padding: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  border-top: 1rpx solid #e9ecef;
+}
+
+.preview-label {
+  font-size: 26rpx;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.preview-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.clear-btn {
+  padding: 6rpx 16rpx;
+  background: #f56c6c;
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 22rpx;
 }
 
 .modal-footer {
