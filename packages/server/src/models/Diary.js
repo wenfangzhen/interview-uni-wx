@@ -34,8 +34,8 @@ const diarySchema = new mongoose.Schema({
   timestamps: true
 })
 
-// 创建复合索引
-diarySchema.index({ userId: 1, date: 1 }, { unique: true })
+// 创建普通索引（非唯一）
+diarySchema.index({ userId: 1, date: 1 })
 
 const Diary = mongoose.model('Diary', diarySchema)
 

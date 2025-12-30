@@ -44,6 +44,11 @@ const formData = ref({
 
 const loadDiary = async (id: string) => {
   try {
+    console.log('加载日记ID:', id, '类型:', typeof id)
+    if (!id || typeof id !== 'string') {
+      console.error('无效的日记ID:', id)
+      return
+    }
     const res = await getDiaryById(id)
     formData.value = {
       date: res.date,
@@ -86,7 +91,17 @@ const deleteDiary = () => {
 }
 
 onLoad((options: any) => {
-  if (options.id) {
+  console.log('页面参数:', options)
+  console.log('options.id:', options.id, '类型:', typeof options.id)
+  
+  // 检查是否是对象被转换成了字符串
+  if (options.id === '[object Object]') {
+    console.error('检测到[object Object]，这是一个对象被转换为字符串的结果')
+    uni.showToast({ title: '参数错误', icon: 'error' })
+    return
+  }
+  
+  if (options.id && typeof options.id === 'string' && options.id !== 'undefined' && options.id !== 'null') {
     diaryId.value = options.id
     loadDiary(options.id)
   }
