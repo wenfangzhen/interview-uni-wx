@@ -59,8 +59,13 @@
       </button>
     </view>
 
+    <!-- 加载状态 -->
+    <view v-if="loading" class="loading-state">
+      <text class="loading-text">正在加载题目...</text>
+    </view>
+
     <!-- 空状态 -->
-    <view v-if="questions.length === 0 && !loading" class="empty-state">
+    <view v-else-if="questions.length === 0" class="empty-state">
       <text class="empty-text">暂无题目</text>
     </view>
   </view>
@@ -69,7 +74,7 @@
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
 import { ref, computed } from 'vue'
-import { getRandomQuestionsByCategory, updateQuestionStatus } from '../../api/question'
+import { getRandomQuestionsByCategory, getRandomQuestions, updateQuestionStatus } from '../../api/question'
 import type { Question, CategoryType } from '../../types'
 
 // 题目列表
@@ -80,6 +85,8 @@ const currentIndex = ref(0)
 const loading = ref(false)
 // 分类
 const category = ref<CategoryType>('')
+// 模式
+const mode = ref('')
 
 // 当前题目
 const currentQuestion = computed(() => questions.value[currentIndex.value])
@@ -94,11 +101,22 @@ const progressPercent = computed(() => {
 const loadQuestions = async () => {
   loading.value = true
   try {
-    const res = await getRandomQuestionsByCategory(category.value)
+    let res
+    if (mode.value === 'mixed') {
+      // 混合模式：随机获取所有分类的题目
+      res = await getRandomQuestions(20)
+    } else {
+      // 分类模式：获取指定分类的题目
+      res = await getRandomQuestionsByCategory(category.value)
+    }
     questions.value = res
     currentIndex.value = 0
   } catch (error) {
     console.error('加载题目失败:', error)
+    uni.showToast({
+      title: '加载题目失败',
+      icon: 'none'
+    })
   } finally {
     loading.value = false
   }
@@ -175,6 +193,9 @@ const addNote = () => {
 onLoad((options: any) => {
   if (options.category) {
     category.value = decodeURIComponent(options.category) as CategoryType
+    loadQuestions()
+  } else if (options.mode) {
+    mode.value = options.mode
     loadQuestions()
   }
 })
@@ -288,6 +309,17 @@ onLoad((options: any) => {
 .nav-btn:disabled {
   background-color: #c0c4cc;
   color: #ffffff;
+}
+
+/* 加载状态 */
+.loading-state {
+  text-align: center;
+  padding: 100rpx 0;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #409EFF;
 }
 
 /* 空状态 */

@@ -36,13 +36,19 @@
 
 ### 启动方式
 
-1. **自动启动**（推荐）:
+1. **完整初始化**（推荐首次使用）:
+   ```bash
+   # Windows
+   setup-and-start.bat
+   ```
+
+2. **快速启动**（已初始化过）:
    ```bash
    # Windows
    start-dev.bat
    ```
 
-2. **手动启动**:
+3. **手动启动**:
    ```bash
    # 启动后端
    cd packages/server
@@ -52,6 +58,47 @@
    cd packages/uniapp  
    npm run dev:h5
    ```
+
+### 数据初始化
+
+如果题目没有显示，可能需要初始化数据库：
+
+```bash
+cd packages/server
+npm run import-data
+```
+
+### 问题排查
+
+#### 1. 题目不显示的可能原因
+
+**检查后端服务**:
+```bash
+# 测试API接口
+node test-api.js
+```
+
+**检查数据库**:
+- 确保MongoDB服务正在运行
+- 确保数据库已初始化（运行 `npm run import-data`）
+
+**检查网络请求**:
+- 打开浏览器开发者工具
+- 查看Network标签页的API请求
+- 检查是否有CORS错误或404错误
+
+#### 2. 常见错误解决
+
+**CORS错误**:
+- 确保server的cors配置正确
+- 检查API地址是否正确
+
+**数据库连接失败**:
+- 检查MongoDB是否启动
+- 检查.env文件中的数据库连接字符串
+
+**端口冲突**:
+- 确保3000端口（后端）和5173端口（前端）没有被占用
 
 ### 数据流程
 
@@ -68,5 +115,10 @@ uniapp页面 → API调用 → server路由 → 控制器 → 数据库 → 返�
 - **收藏页**: 收藏题目API
 - **日记页**: 日记CRUD API
 - **待办页**: 待办CRUD API
+
+### 测试账号
+
+- **用户名**: admin 或 testuser
+- **密码**: 123456
 
 所有数据都来自server接口，无任何硬编码数据。

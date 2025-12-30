@@ -63,6 +63,10 @@
           <text class="quick-icon">📋</text>
           <text class="quick-name">待办事项</text>
         </view>
+        <view class="quick-item card" @tap="goToDebug">
+          <text class="quick-icon">🔍</text>
+          <text class="quick-name">API调试</text>
+        </view>
       </view>
     </view>
   </view>
@@ -131,6 +135,11 @@ const goToDiary = () => {
 // 跳转到待办事项
 const goToTodo = () => {
   uni.navigateTo({ url: '/pages/todo/todo' })
+}
+
+// 跳转到调试页面
+const goToDebug = () => {
+  uni.navigateTo({ url: '/pages/debug/debug' })
 }
 
 onMounted(() => {

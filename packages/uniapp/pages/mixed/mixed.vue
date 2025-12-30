@@ -40,31 +40,13 @@ import { getRandomQuestions, getQuestions, getMasteredQuestions, getCollectedQue
 const stats = ref({ total: 0, mastered: 0, collected: 0 })
 
 // 开始背题模式
-const startStudy = async () => {
-  try {
-    const res = await getRandomQuestions(20)
-    if (res.length > 0) {
-      uni.navigateTo({ url: '/pages/study/study?mode=mixed' })
-    } else {
-      uni.showToast({ title: '暂无题目', icon: 'none' })
-    }
-  } catch (error) {
-    console.error('加载题目失败:', error)
-  }
+const startStudy = () => {
+  uni.navigateTo({ url: '/pages/study/study?mode=mixed' })
 }
 
 // 开始测试模式
-const startTest = async () => {
-  try {
-    const res = await getRandomQuestions(20)
-    if (res.length > 0) {
-      uni.navigateTo({ url: '/pages/test/test?mode=mixed' })
-    } else {
-      uni.showToast({ title: '暂无题目', icon: 'none' })
-    }
-  } catch (error) {
-    console.error('加载题目失败:', error)
-  }
+const startTest = () => {
+  uni.navigateTo({ url: '/pages/test/test?mode=mixed' })
 }
 
 // 加载统计数据

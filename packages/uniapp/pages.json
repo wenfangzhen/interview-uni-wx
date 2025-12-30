@@ -77,6 +77,12 @@
       "style": {
         "navigationBarTitleText": "待办事项"
       }
+    },
+    {
+      "path": "pages/debug/debug",
+      "style": {
+        "navigationBarTitleText": "API调试"
+      }
     }
   ],
   "tabBar": {

@@ -34,12 +34,34 @@ export function request<T = any>(options: RequestOptions): Promise<T> {
       headers.Authorization = `Bearer ${token}`
     }
 
+    // 处理GET请求的参数
+    let url = BASE_URL + options.url
+    let requestData = options.data
+
+    if (options.method === 'GET' && options.data) {
+      // GET请求将参数拼接到URL中
+      const params = new URLSearchParams()
+      Object.keys(options.data).forEach(key => {
+        if (options.data[key] !== undefined && options.data[key] !== null) {
+          params.append(key, String(options.data[key]))
+        }
+      })
+      const queryString = params.toString()
+      if (queryString) {
+        url += (url.includes('?') ? '&' : '?') + queryString
+      }
+      requestData = undefined
+    }
+
+    console.log('发起请求:', { url, method: options.method, data: requestData })
+
     uni.request({
-      url: BASE_URL + options.url,
+      url,
       method: options.method || 'GET',
-      data: options.data,
+      data: requestData,
       header: headers,
       success: (res: any) => {
+        console.log('请求响应:', { url, statusCode: res.statusCode, data: res.data })
         if (res.statusCode === 200) {
           // 检查业务状态码
           if (res.data && res.data.code && res.data.code !== 200) {
