@@ -3,6 +3,7 @@
     <view v-for="question in questions" :key="question._id" class="question-item card" @tap="goToDetail(question._id)">
       <view class="category-tag tag tag-primary">{{ question.category }}</view>
       <text class="question-title">{{ question.title }}</text>
+      <text v-if="question.note" class="note-text">📝 {{ question.note }}</text>
     </view>
     <view v-if="questions.length === 0" class="empty-state">
       <text class="empty-text">暂无收藏题目</text>
@@ -40,6 +41,7 @@ onMounted(() => {
 .question-item { margin-bottom: 20rpx; }
 .category-tag { margin-bottom: 12rpx; }
 .question-title { display: block; font-size: 28rpx; color: #303133; line-height: 1.6; }
+.note-text { display: block; font-size: 24rpx; color: #909399; margin-top: 8rpx; }
 .empty-state { text-align: center; padding: 100rpx 0; }
 .empty-text { font-size: 28rpx; color: #909399; }
 </style>

@@ -56,6 +56,14 @@
               <MarkdownRenderer :content="question.codeExample" />
             </view>
 
+            <!-- 备注回显区域 -->
+            <view v-if="question.note" class="note-section">
+              <view class="note-item">
+                <text class="note-label">📝 我的备注</text>
+                <text class="note-content">{{ question.note }}</text>
+              </view>
+            </view>
+
             <!-- 自我评估 -->
             <view class="assessment">
               <text class="assessment-title">自我评估</text>
@@ -63,6 +71,7 @@
                 <button class="assess-btn btn-success" @tap="markMastered(question)">掌握</button>
                 <button class="assess-btn btn-warning" @tap="markCollected(question)">待复习</button>
                 <button class="assess-btn btn-danger" @tap="markUnknown">不会</button>
+                <button class="assess-btn btn-info" @tap="addNote(question)">{{ question.note ? '编辑备注' : '添加备注' }}</button>
               </view>
             </view>
           </view>
@@ -180,6 +189,30 @@ const markUnknown = () => {
   nextQuestion()
 }
 
+// 添加备注
+const addNote = (question: Question) => {
+  uni.showModal({
+    title: '添加备注',
+    editable: true,
+    placeholderText: '请输入备注内容',
+    content: question.note || '',
+    success: async (res) => {
+      if (res.confirm) {
+        try {
+          await updateQuestionStatus(question._id, { note: res.content })
+          question.note = res.content
+          uni.showToast({
+            title: '备注成功',
+            icon: 'success'
+          })
+        } catch (error) {
+          console.error('添加备注失败:', error)
+        }
+      }
+    }
+  })
+}
+
 onLoad((options: any) => {
   if (options.category) {
     category.value = decodeURIComponent(options.category) as CategoryType
@@ -263,13 +296,44 @@ onLoad((options: any) => {
 .answer-item { margin-bottom: 30rpx; }
 .answer-label { display: block; font-size: 28rpx; font-weight: bold; color: #67c23a; margin-bottom: 12rpx; }
 .answer-content { display: block; font-size: 28rpx; color: #606266; line-height: 1.8; white-space: pre-wrap; }
+
+/* 备注区域 */
+.note-section {
+  margin-bottom: 30rpx;
+  padding: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 12rpx;
+  border-left: 4rpx solid #67c23a;
+}
+
+.note-item {
+}
+
+.note-label {
+  display: block;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #67c23a;
+  margin-bottom: 12rpx;
+}
+
+.note-content {
+  display: block;
+  font-size: 28rpx;
+  color: #606266;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  font-style: italic;
+}
+
 .assessment { margin-top: 40rpx; padding-top: 30rpx; border-top: 2rpx solid #f0f0f0; }
 .assessment-title { display: block; font-size: 28rpx; font-weight: bold; color: #303133; margin-bottom: 20rpx; text-align: center; }
-.assessment-buttons { display: flex; gap: 20rpx; }
-.assess-btn { flex: 1; border-radius: 8rpx; font-size: 26rpx; }
+.assessment-buttons { display: flex; gap: 15rpx; flex-wrap: wrap; }
+.assess-btn { flex: 1; min-width: 120rpx; border-radius: 8rpx; font-size: 24rpx; }
 .btn-success { background-color: #67c23a; color: #ffffff; }
 .btn-warning { background-color: #e6a23c; color: #ffffff; }
 .btn-danger { background-color: #f56c6c; color: #ffffff; }
+.btn-info { background-color: #409EFF; color: #ffffff; }
 
 /* 加载状态 */
 .loading-state { text-align: center; padding: 100rpx 0; }

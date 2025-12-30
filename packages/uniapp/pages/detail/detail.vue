@@ -21,10 +21,19 @@
           <text class="answer-content">{{ question.practicalUse }}</text>
         </view>
       </view>
+      
+      <!-- 备注回显区域 -->
+      <view v-if="question.note" class="note-section">
+        <view class="note-item">
+          <text class="note-label">📝 我的备注</text>
+          <text class="note-content">{{ question.note }}</text>
+        </view>
+      </view>
+      
       <view class="action-buttons">
         <button class="action-btn" @tap="toggleCollect">{{ question.isCollected ? '取消收藏' : '收藏' }}</button>
         <button class="action-btn" @tap="toggleMaster">{{ question.isMastered ? '取消掌握' : '已掌握' }}</button>
-        <button class="action-btn" @tap="addNote">备注</button>
+        <button class="action-btn" @tap="addNote">{{ question.note ? '编辑备注' : '添加备注' }}</button>
       </view>
     </view>
   </view>
@@ -96,6 +105,10 @@ onLoad((options: any) => {
 .answer-item { margin-bottom: 30rpx; }
 .answer-label { display: block; font-size: 28rpx; font-weight: bold; color: #409EFF; margin-bottom: 12rpx; }
 .answer-content { display: block; font-size: 28rpx; color: #606266; line-height: 1.8; white-space: pre-wrap; }
+.note-section { margin-bottom: 30rpx; padding: 20rpx; background-color: #f8f9fa; border-radius: 12rpx; border-left: 4rpx solid #409EFF; }
+.note-item { }
+.note-label { display: block; font-size: 28rpx; font-weight: bold; color: #409EFF; margin-bottom: 12rpx; }
+.note-content { display: block; font-size: 28rpx; color: #606266; line-height: 1.8; white-space: pre-wrap; font-style: italic; }
 .action-buttons { display: flex; gap: 20rpx; }
 .action-btn { flex: 1; background-color: #f0f0f0; color: #606266; border-radius: 8rpx; font-size: 26rpx; }
 </style>

@@ -55,8 +55,12 @@
           <text class="quick-icon">✅</text>
           <text class="quick-name">已掌握</text>
         </view>
-        <view class="quick-item card" @tap="goToDiary">
+        <view class="quick-item card" @tap="goToNoted">
           <text class="quick-icon">📝</text>
+          <text class="quick-name">我的备注</text>
+        </view>
+        <view class="quick-item card" @tap="goToDiary">
+          <text class="quick-icon">📖</text>
           <text class="quick-name">学习日记</text>
         </view>
         <view class="quick-item card" @tap="goToTodo">
@@ -130,6 +134,11 @@ const goToCollection = () => {
 // 跳转到已掌握页面
 const goToMastered = () => {
   uni.navigateTo({ url: '/pages/mastered/mastered' })
+}
+
+// 跳转到备注页面
+const goToNoted = () => {
+  uni.navigateTo({ url: '/pages/noted/noted' })
 }
 
 // 跳转到学习日记
