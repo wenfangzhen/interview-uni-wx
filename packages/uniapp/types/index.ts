@@ -58,6 +58,7 @@ export interface Todo {
   content: string // 待办内容
   completed: boolean // 是否完成
   priority: 'low' | 'medium' | 'high' // 优先级
+  note?: string // 备注
   deadline?: string // 截止日期
   createTime?: string
   updateTime?: string
