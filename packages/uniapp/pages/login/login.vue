@@ -59,9 +59,6 @@
             <!-- #endif -->
           </view>
           <view class="test-accounts">
-            <view class="divider">
-              <text>测试账号</text>
-            </view>
             <view class="quick-buttons">
               <button class="btn-quick admin-btn" @click="quickLogin('admin')">
                 管理员登录
@@ -319,7 +316,7 @@ const handleWxLogin = async () => {
 }
 
 .input {
-  width: 100%;
+  width: 90%;
   height: 72rpx;
   padding: 0 24rpx;
   font-size: 28rpx;

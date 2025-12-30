@@ -12,7 +12,7 @@
     <el-card class="filter-card">
       <el-form :model="filters" inline>
         <el-form-item label="用户">
-          <el-select v-model="filters.userId" placeholder="选择用户" clearable style="width: 200px">
+          <el-select v-model="filters.userId" placeholder="选择用户" clearable style="width: 200px" @change="loadRecords">
             <el-option
               v-for="user in users"
               :key="user._id"
@@ -22,13 +22,13 @@
           </el-select>
         </el-form-item>
         <el-form-item label="类型">
-          <el-select v-model="filters.type" placeholder="选择类型" clearable>
+          <el-select v-model="filters.type" placeholder="选择类型" clearable style="width: 120px" @change="loadRecords">
             <el-option label="收入" value="income" />
             <el-option label="支出" value="expense" />
           </el-select>
         </el-form-item>
         <el-form-item label="分类">
-          <el-input v-model="filters.category" placeholder="输入分类" clearable />
+          <el-input v-model="filters.category" placeholder="输入分类" clearable style="width: 150px" @input="onCategoryInput" />
         </el-form-item>
         <el-form-item label="日期范围">
           <el-date-picker
@@ -183,6 +183,19 @@ import {
   getUsers,
   type AccountingRecord
 } from '../api/accounting'
+
+// 防抖函数
+const debounce = (func: Function, wait: number) => {
+  let timeout: NodeJS.Timeout
+  return function executedFunction(...args: any[]) {
+    const later = () => {
+      clearTimeout(timeout)
+      func(...args)
+    }
+    clearTimeout(timeout)
+    timeout = setTimeout(later, wait)
+  }
+}
 
 const loading = ref(false)
 const records = ref<AccountingRecord[]>([])
@@ -353,6 +366,16 @@ const formatDateTime = (dateStr: string) => {
 const getUserName = (userId: string) => {
   const user = users.value.find(u => u._id === userId)
   return user?.username || '未知用户'
+}
+
+// 分类输入防抖搜索
+const debouncedSearch = debounce(() => {
+  pagination.page = 1
+  loadRecords()
+}, 500)
+
+const onCategoryInput = () => {
+  debouncedSearch()
 }
 
 onMounted(() => {

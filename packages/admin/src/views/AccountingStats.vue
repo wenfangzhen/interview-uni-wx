@@ -8,7 +8,7 @@
     <el-card class="filter-card">
       <el-form :model="filters" inline>
         <el-form-item label="用户">
-          <el-select v-model="filters.userId" placeholder="选择用户" clearable style="width: 200px">
+          <el-select v-model="filters.userId" placeholder="选择用户" clearable style="width: 200px" @change="loadStats">
             <el-option
               v-for="user in users"
               :key="user._id"
@@ -22,11 +22,12 @@
             v-model="filters.year"
             type="year"
             placeholder="选择年份"
+            style="width: 120px"
             @change="loadStats"
           />
         </el-form-item>
         <el-form-item label="月份">
-          <el-select v-model="filters.month" placeholder="选择月份" clearable @change="loadStats">
+          <el-select v-model="filters.month" placeholder="选择月份" clearable style="width: 100px" @change="loadStats">
             <el-option
               v-for="month in 12"
               :key="month"

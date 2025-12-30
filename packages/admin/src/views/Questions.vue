@@ -11,7 +11,7 @@
       <!-- 搜索表单 -->
       <el-form :inline="true" :model="searchForm" class="search-form">
         <el-form-item label="分类">
-          <el-select v-model="searchForm.category" placeholder="请选择分类" clearable>
+          <el-select v-model="searchForm.category" placeholder="请选择分类" clearable style="width: 150px" @change="handleSearch">
             <el-option
               v-for="cat in categories"
               :key="cat.name"
@@ -21,7 +21,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="关键词">
-          <el-input v-model="searchForm.keyword" placeholder="搜索标题或备注" clearable />
+          <el-input v-model="searchForm.keyword" placeholder="搜索标题或备注" clearable style="width: 200px" @input="onKeywordInput" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
@@ -72,6 +72,19 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getQuestions, deleteQuestion, getCategories } from '../api/question'
+
+// 防抖函数
+const debounce = (func: Function, wait: number) => {
+  let timeout: NodeJS.Timeout
+  return function executedFunction(...args: any[]) {
+    const later = () => {
+      clearTimeout(timeout)
+      func(...args)
+    }
+    clearTimeout(timeout)
+    timeout = setTimeout(later, wait)
+  }
+}
 
 const router = useRouter()
 
@@ -126,6 +139,15 @@ const handleReset = () => {
   searchForm.value.category = ''
   searchForm.value.keyword = ''
   handleSearch()
+}
+
+// 关键词输入防抖搜索
+const debouncedSearch = debounce(() => {
+  handleSearch()
+}, 500)
+
+const onKeywordInput = () => {
+  debouncedSearch()
 }
 
 // 新建
