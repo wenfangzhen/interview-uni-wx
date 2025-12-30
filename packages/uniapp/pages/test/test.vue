@@ -5,26 +5,25 @@
       <text class="progress-text">{{ currentIndex + 1 }} / {{ questions.length }}</text>
     </view>
 
-    <!-- 左侧导航按钮 -->
-    <view class="nav-btn-left" :class="{ disabled: currentIndex === 0 }" @tap="prevQuestion">
+    <!-- 左侧导航按钮 - 简化版本 -->
+    <view class="nav-btn-left" @tap="prevQuestion">
       <text class="nav-icon">‹</text>
     </view>
 
-    <!-- 右侧导航按钮 -->
-    <view class="nav-btn-right" :class="{ disabled: currentIndex === questions.length - 1 }" @tap="nextQuestion">
+    <!-- 右侧导航按钮 - 简化版本 -->
+    <view class="nav-btn-right" @tap="nextQuestion">
       <text class="nav-icon">›</text>
     </view>
 
-    <!-- 题目卡片容器 - 支持滑动 -->
+    <!-- 题目卡片容器 - 支持滑动 - 简化版本 -->
     <swiper 
       class="question-swiper" 
       :current="currentIndex" 
       @change="onSwiperChange"
       :duration="300"
-      :disable-touch="questions.length <= 1"
     >
       <swiper-item v-for="(question, index) in questions" :key="question._id">
-        <view v-if="Math.abs(index - currentIndex) <= 1" class="question-card card">
+        <view class="question-card card">
           <view class="category-tag tag tag-primary">{{ question.category }}</view>
           <view class="question-title">{{ question.title }}</view>
 
@@ -81,12 +80,12 @@
       <text class="empty-text">暂无题目</text>
     </view>
 
-    <!-- 底部导航按钮 -->
+    <!-- 底部导航按钮 - 简化版本 -->
     <view class="bottom-nav-buttons">
-      <button class="bottom-nav-btn" :disabled="currentIndex === 0" @tap="prevQuestion">
+      <button class="bottom-nav-btn" @tap="prevQuestion">
         ‹ 上一题
       </button>
-      <button class="bottom-nav-btn" :disabled="currentIndex === questions.length - 1" @tap="nextQuestion">
+      <button class="bottom-nav-btn" @tap="nextQuestion">
         下一题 ›
       </button>
     </view>
@@ -128,6 +127,9 @@ const loadQuestions = async () => {
     currentIndex.value = 0
     // 初始化每个题目的答案显示状态
     showAnswers.value = new Array(res.length).fill(false)
+    
+    console.log('加载题目成功:', res.length, '题')
+    console.log('showAnswers初始化:', showAnswers.value)
   } catch (error) {
     console.error('加载题目失败:', error)
     uni.showToast({
@@ -142,17 +144,22 @@ const loadQuestions = async () => {
 const prevQuestion = () => {
   if (currentIndex.value > 0) {
     currentIndex.value--
+  } else {
+    uni.showToast({ title: '已经是第一题了', icon: 'none' })
   }
 }
 
 const nextQuestion = () => {
   if (currentIndex.value < questions.value.length - 1) {
     currentIndex.value++
+  } else {
+    uni.showToast({ title: '已经是最后一题了', icon: 'none' })
   }
 }
 
 // 滑动切换题目
 const onSwiperChange = (e: any) => {
+  console.log('滑动切换:', e.detail.current)
   currentIndex.value = e.detail.current
 }
 
@@ -204,9 +211,10 @@ onLoad((options: any) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 1000;
   transition: all 0.3s ease;
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+  cursor: pointer;
 }
 
 .nav-btn-left {
@@ -228,16 +236,19 @@ onLoad((options: any) => {
   color: #ffffff;
   font-weight: bold;
   line-height: 1;
+  user-select: none;
 }
 
 /* 滑动容器 */
 .question-swiper {
-  height: calc(100vh - 200rpx);
+  height: calc(100vh - 300rpx);
   margin-bottom: 20rpx;
 }
 
 .question-swiper swiper-item {
   padding: 0 20rpx;
+  height: 100%;
+  overflow-y: auto;
 }
 .progress-bar { position: relative; height: 40rpx; background-color: #f0f0f0; border-radius: 20rpx; margin-bottom: 20rpx; overflow: hidden; }
 .progress-fill { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, #67c23a 0%, #e6a23c 100%); transition: width 0.3s ease; }
