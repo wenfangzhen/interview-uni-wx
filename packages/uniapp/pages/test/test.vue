@@ -19,19 +19,23 @@
       <view v-else class="answer-section">
         <view class="answer-item">
           <text class="answer-label">📌 答案要点</text>
-          <text class="answer-content">{{ currentQuestion.keyPoints }}</text>
+          <MarkdownRenderer :content="currentQuestion.keyPoints" />
         </view>
         <view class="answer-item">
           <text class="answer-label">📝 详细答案</text>
-          <text class="answer-content">{{ currentQuestion.detailAnswer }}</text>
+          <MarkdownRenderer :content="currentQuestion.detailAnswer" />
         </view>
         <view class="answer-item">
           <text class="answer-label">🔬 底层原理</text>
-          <text class="answer-content">{{ currentQuestion.principle }}</text>
+          <MarkdownRenderer :content="currentQuestion.principle" />
         </view>
         <view class="answer-item">
           <text class="answer-label">💡 实际运用</text>
-          <text class="answer-content">{{ currentQuestion.practicalUse }}</text>
+          <MarkdownRenderer :content="currentQuestion.practicalUse" />
+        </view>
+        <view v-if="currentQuestion.codeExample" class="answer-item">
+          <text class="answer-label">💻 代码示例</text>
+          <MarkdownRenderer :content="currentQuestion.codeExample" />
         </view>
 
         <!-- 自我评估 -->
@@ -68,6 +72,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { ref, computed } from 'vue'
 import { getRandomQuestionsByCategory, getRandomQuestions, updateQuestionStatus } from '../../api/question'
 import type { Question, CategoryType } from '../../types'
+import MarkdownRenderer from '../../components/MarkdownRenderer.vue'
 
 const questions = ref<Question[]>([])
 const currentIndex = ref(0)
@@ -184,4 +189,117 @@ onLoad((options: any) => {
 .nav-buttons { display: flex; gap: 20rpx; }
 .nav-btn { flex: 1; background-color: #67c23a; color: #ffffff; border-radius: 8rpx; font-size: 28rpx; }
 .nav-btn:disabled { background-color: #c0c4cc; }
+
+/* Markdown样式 */
+:deep(.h1) {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #303133;
+  margin: 20rpx 0 16rpx 0;
+}
+
+:deep(.h2) {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #303133;
+  margin: 18rpx 0 14rpx 0;
+}
+
+:deep(.h3) {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #67c23a;
+  margin: 16rpx 0 12rpx 0;
+}
+
+:deep(.h4) {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #606266;
+  margin: 14rpx 0 10rpx 0;
+}
+
+:deep(.paragraph) {
+  margin-bottom: 16rpx;
+  line-height: 1.8;
+}
+
+:deep(.bold) {
+  font-weight: bold;
+  color: #303133;
+}
+
+:deep(.italic) {
+  font-style: italic;
+  color: #606266;
+}
+
+:deep(.list) {
+  margin: 16rpx 0;
+  padding-left: 30rpx;
+}
+
+:deep(.ordered-list) {
+  margin: 16rpx 0;
+  padding-left: 30rpx;
+}
+
+:deep(.list-item) {
+  margin-bottom: 8rpx;
+  line-height: 1.6;
+  list-style-type: disc;
+}
+
+:deep(.ordered-list-item) {
+  margin-bottom: 8rpx;
+  line-height: 1.6;
+  list-style-type: decimal;
+}
+
+:deep(.link) {
+  color: #67c23a;
+  text-decoration: underline;
+}
+
+:deep(.divider) {
+  border: none;
+  border-top: 2rpx solid #e0e0e0;
+  margin: 20rpx 0;
+}
+
+:deep(.inline-code) {
+  background-color: #f5f5f5;
+  color: #e96900;
+  padding: 4rpx 8rpx;
+  border-radius: 4rpx;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 24rpx;
+}
+
+:deep(.code-block) {
+  background-color: #f8f8f8;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  margin: 16rpx 0;
+  overflow: hidden;
+}
+
+:deep(.code-lang) {
+  background-color: #e0e0e0;
+  color: #666;
+  padding: 8rpx 16rpx;
+  font-size: 22rpx;
+  font-weight: bold;
+}
+
+:deep(.code-content) {
+  padding: 16rpx;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #333;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-x: auto;
+}
 </style>

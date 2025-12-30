@@ -19,6 +19,7 @@ export interface Question {
   detailAnswer: string // 详细答案
   principle: string // 底层原理
   practicalUse: string // 实际项目运用情景
+  codeExample?: string // 代码示例
   isCollected?: boolean // 是否收藏
   isMastered?: boolean // 是否已掌握
   note?: string // 备注
