@@ -79,7 +79,7 @@
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
 import { ref, computed } from 'vue'
-import { getRandomQuestionsByCategory, getRandomQuestions, updateQuestionStatus } from '../../api/question'
+import { getRandomQuestionsByCategory, getRandomQuestions, getQuestions, updateQuestionStatus } from '../../api/question'
 import type { Question, CategoryType } from '../../types'
 import MarkdownRenderer from '../../components/MarkdownRenderer.vue'
 
@@ -111,10 +111,15 @@ const loadQuestions = async () => {
     if (mode.value === 'mixed') {
       // 混合模式：随机获取所有分类的题目
       res = await getRandomQuestions(20)
+    } else if (mode.value === 'all') {
+      // 全部题目模式：获取所有题目（分页）
+      const questionsRes = await getQuestions({ page: 1, pageSize: 50 })
+      res = (questionsRes as any).list || []
     } else {
       // 分类模式：获取指定分类的题目
       res = await getRandomQuestionsByCategory(category.value)
     }
+    
     questions.value = res
     currentIndex.value = 0
   } catch (error) {
@@ -202,6 +207,10 @@ onLoad((options: any) => {
     loadQuestions()
   } else if (options.mode) {
     mode.value = options.mode
+    loadQuestions()
+  } else {
+    // 默认加载所有题目
+    mode.value = 'all'
     loadQuestions()
   }
 })

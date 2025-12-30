@@ -8,19 +8,19 @@
 
     <!-- 统计卡片 -->
     <view class="stats-grid">
-      <view class="stat-item card">
+      <view class="stat-item card clickable" @tap="goToAllQuestions">
         <text class="stat-number">{{ stats.total }}</text>
         <text class="stat-label">题目总数</text>
       </view>
-      <view class="stat-item card">
+      <view class="stat-item card clickable" @tap="goToMastered">
         <text class="stat-number text-success">{{ stats.mastered }}</text>
         <text class="stat-label">已掌握</text>
       </view>
-      <view class="stat-item card">
+      <view class="stat-item card clickable" @tap="goToCollection">
         <text class="stat-number text-warning">{{ stats.collected }}</text>
         <text class="stat-label">已收藏</text>
       </view>
-      <view class="stat-item card">
+      <view class="stat-item card clickable" @tap="goToCategory">
         <text class="stat-number text-primary">{{ stats.categories }}</text>
         <text class="stat-label">题目分类</text>
       </view>
@@ -107,6 +107,11 @@ const loadStats = async () => {
   }
 }
 
+// 跳转到所有题目页面
+const goToAllQuestions = () => {
+  uni.navigateTo({ url: '/pages/study/study' })
+}
+
 // 跳转到混合学习
 const goToMixed = () => {
   uni.navigateTo({ url: '/pages/mixed/mixed' })
@@ -185,6 +190,16 @@ onMounted(() => {
 .stat-item {
   text-align: center;
   padding: 30rpx 20rpx;
+}
+
+/* 可点击的统计卡片 */
+.clickable {
+  transition: all 0.3s ease;
+}
+
+.clickable:active {
+  transform: scale(0.95);
+  opacity: 0.8;
 }
 
 .stat-number {
