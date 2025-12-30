@@ -5,50 +5,71 @@
       <text class="progress-text">{{ currentIndex + 1 }} / {{ questions.length }}</text>
     </view>
 
-    <view v-if="currentQuestion" class="question-card card">
-      <view class="category-tag tag tag-primary">{{ currentQuestion.category }}</view>
-      <view class="question-title">{{ currentQuestion.title }}</view>
+    <!-- 左侧导航按钮 -->
+    <view class="nav-btn-left" :class="{ disabled: currentIndex === 0 }" @tap="prevQuestion">
+      <text class="nav-icon">‹</text>
+    </view>
 
-      <!-- 测试模式：初始隐藏答案 -->
-      <view v-if="!showAnswer" class="answer-hint">
-        <text class="hint-text">思考后点击查看答案</text>
-        <button class="show-btn btn-primary" @tap="showAnswer = true">查看答案</button>
-      </view>
+    <!-- 右侧导航按钮 -->
+    <view class="nav-btn-right" :class="{ disabled: currentIndex === questions.length - 1 }" @tap="nextQuestion">
+      <text class="nav-icon">›</text>
+    </view>
 
-      <!-- 显示答案 -->
-      <view v-else class="answer-section">
-        <view class="answer-item">
-          <text class="answer-label">📌 答案要点</text>
-          <MarkdownRenderer :content="currentQuestion.keyPoints" />
-        </view>
-        <view class="answer-item">
-          <text class="answer-label">📝 详细答案</text>
-          <MarkdownRenderer :content="currentQuestion.detailAnswer" />
-        </view>
-        <view class="answer-item">
-          <text class="answer-label">🔬 底层原理</text>
-          <MarkdownRenderer :content="currentQuestion.principle" />
-        </view>
-        <view class="answer-item">
-          <text class="answer-label">💡 实际运用</text>
-          <MarkdownRenderer :content="currentQuestion.practicalUse" />
-        </view>
-        <view v-if="currentQuestion.codeExample" class="answer-item">
-          <text class="answer-label">💻 代码示例</text>
-          <MarkdownRenderer :content="currentQuestion.codeExample" />
-        </view>
+    <!-- 题目卡片容器 - 支持滑动 -->
+    <swiper 
+      class="question-swiper" 
+      :current="currentIndex" 
+      @change="onSwiperChange"
+      :duration="300"
+      :disable-touch="questions.length <= 1"
+    >
+      <swiper-item v-for="(question, index) in questions" :key="question._id">
+        <view v-if="Math.abs(index - currentIndex) <= 1" class="question-card card">
+          <view class="category-tag tag tag-primary">{{ question.category }}</view>
+          <view class="question-title">{{ question.title }}</view>
 
-        <!-- 自我评估 -->
-        <view class="assessment">
-          <text class="assessment-title">自我评估</text>
-          <view class="assessment-buttons">
-            <button class="assess-btn btn-success" @tap="markMastered">掌握</button>
-            <button class="assess-btn btn-warning" @tap="markCollected">待复习</button>
-            <button class="assess-btn btn-danger" @tap="markUnknown">不会</button>
+          <!-- 测试模式：初始隐藏答案 -->
+          <view v-if="!showAnswers[index]" class="answer-hint">
+            <text class="hint-text">思考后点击查看答案</text>
+            <button class="show-btn btn-primary" @tap="showAnswers[index] = true">查看答案</button>
+          </view>
+
+          <!-- 显示答案 -->
+          <view v-else class="answer-section">
+            <view class="answer-item">
+              <text class="answer-label">📌 答案要点</text>
+              <MarkdownRenderer :content="question.keyPoints" />
+            </view>
+            <view class="answer-item">
+              <text class="answer-label">📝 详细答案</text>
+              <MarkdownRenderer :content="question.detailAnswer" />
+            </view>
+            <view class="answer-item">
+              <text class="answer-label">🔬 底层原理</text>
+              <MarkdownRenderer :content="question.principle" />
+            </view>
+            <view class="answer-item">
+              <text class="answer-label">💡 实际运用</text>
+              <MarkdownRenderer :content="question.practicalUse" />
+            </view>
+            <view v-if="question.codeExample" class="answer-item">
+              <text class="answer-label">💻 代码示例</text>
+              <MarkdownRenderer :content="question.codeExample" />
+            </view>
+
+            <!-- 自我评估 -->
+            <view class="assessment">
+              <text class="assessment-title">自我评估</text>
+              <view class="assessment-buttons">
+                <button class="assess-btn btn-success" @tap="markMastered(question)">掌握</button>
+                <button class="assess-btn btn-warning" @tap="markCollected(question)">待复习</button>
+                <button class="assess-btn btn-danger" @tap="markUnknown">不会</button>
+              </view>
+            </view>
           </view>
         </view>
-      </view>
-    </view>
+      </swiper-item>
+    </swiper>
 
     <!-- 加载状态 -->
     <view v-if="loading" class="loading-state">
@@ -60,9 +81,14 @@
       <text class="empty-text">暂无题目</text>
     </view>
 
-    <view class="nav-buttons">
-      <button class="nav-btn" :disabled="currentIndex === 0" @tap="prevQuestion">上一题</button>
-      <button class="nav-btn" :disabled="currentIndex === questions.length - 1" @tap="nextQuestion">下一题</button>
+    <!-- 底部导航按钮 -->
+    <view class="bottom-nav-buttons">
+      <button class="bottom-nav-btn" :disabled="currentIndex === 0" @tap="prevQuestion">
+        ‹ 上一题
+      </button>
+      <button class="bottom-nav-btn" :disabled="currentIndex === questions.length - 1" @tap="nextQuestion">
+        下一题 ›
+      </button>
     </view>
   </view>
 </template>
@@ -76,7 +102,7 @@ import MarkdownRenderer from '../../components/MarkdownRenderer.vue'
 
 const questions = ref<Question[]>([])
 const currentIndex = ref(0)
-const showAnswer = ref(false)
+const showAnswers = ref<boolean[]>([])
 const category = ref<CategoryType>('')
 const mode = ref('')
 const loading = ref(false)
@@ -100,7 +126,8 @@ const loadQuestions = async () => {
     }
     questions.value = res
     currentIndex.value = 0
-    showAnswer.value = false
+    // 初始化每个题目的答案显示状态
+    showAnswers.value = new Array(res.length).fill(false)
   } catch (error) {
     console.error('加载题目失败:', error)
     uni.showToast({
@@ -115,25 +142,28 @@ const loadQuestions = async () => {
 const prevQuestion = () => {
   if (currentIndex.value > 0) {
     currentIndex.value--
-    showAnswer.value = false
   }
 }
 
 const nextQuestion = () => {
   if (currentIndex.value < questions.value.length - 1) {
     currentIndex.value++
-    showAnswer.value = false
   }
 }
 
-const markMastered = async () => {
-  await updateQuestionStatus(currentQuestion.value._id, { isMastered: true })
+// 滑动切换题目
+const onSwiperChange = (e: any) => {
+  currentIndex.value = e.detail.current
+}
+
+const markMastered = async (question: Question) => {
+  await updateQuestionStatus(question._id, { isMastered: true })
   uni.showToast({ title: '已标记为掌握', icon: 'success' })
   nextQuestion()
 }
 
-const markCollected = async () => {
-  await updateQuestionStatus(currentQuestion.value._id, { isCollected: true })
+const markCollected = async (question: Question) => {
+  await updateQuestionStatus(question._id, { isCollected: true })
   uni.showToast({ title: '已加入待复习', icon: 'success' })
   nextQuestion()
 }
@@ -156,7 +186,59 @@ onLoad((options: any) => {
 
 <style scoped>
 /* 复用 study.vue 的样式 */
-.container { padding: 20rpx; }
+.container { 
+  padding: 20rpx; 
+  position: relative;
+}
+
+/* 左右侧导航按钮 */
+.nav-btn-left,
+.nav-btn-right {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 80rpx;
+  height: 80rpx;
+  background-color: rgba(103, 194, 58, 0.9);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: all 0.3s ease;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+}
+
+.nav-btn-left {
+  left: 20rpx;
+}
+
+.nav-btn-right {
+  right: 20rpx;
+}
+
+.nav-btn-left.disabled,
+.nav-btn-right.disabled {
+  background-color: rgba(192, 196, 204, 0.6);
+  pointer-events: none;
+}
+
+.nav-icon {
+  font-size: 40rpx;
+  color: #ffffff;
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* 滑动容器 */
+.question-swiper {
+  height: calc(100vh - 200rpx);
+  margin-bottom: 20rpx;
+}
+
+.question-swiper swiper-item {
+  padding: 0 20rpx;
+}
 .progress-bar { position: relative; height: 40rpx; background-color: #f0f0f0; border-radius: 20rpx; margin-bottom: 20rpx; overflow: hidden; }
 .progress-fill { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, #67c23a 0%, #e6a23c 100%); transition: width 0.3s ease; }
 .progress-text { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 24rpx; color: #303133; font-weight: bold; z-index: 1; }
@@ -189,6 +271,36 @@ onLoad((options: any) => {
 .nav-buttons { display: flex; gap: 20rpx; }
 .nav-btn { flex: 1; background-color: #67c23a; color: #ffffff; border-radius: 8rpx; font-size: 28rpx; }
 .nav-btn:disabled { background-color: #c0c4cc; }
+
+/* 底部导航按钮 */
+.bottom-nav-buttons {
+  display: flex;
+  gap: 20rpx;
+  position: fixed;
+  bottom: 20rpx;
+  left: 20rpx;
+  right: 20rpx;
+  z-index: 50;
+}
+
+.bottom-nav-btn {
+  flex: 1;
+  background-color: #67c23a;
+  color: #ffffff;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(103, 194, 58, 0.3);
+}
+
+.bottom-nav-btn:disabled {
+  background-color: #c0c4cc;
+  color: #ffffff;
+  box-shadow: none;
+}
 
 /* Markdown样式 */
 :deep(.h1) {

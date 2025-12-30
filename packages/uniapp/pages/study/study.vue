@@ -6,61 +6,81 @@
       <text class="progress-text">{{ currentIndex + 1 }} / {{ questions.length }}</text>
     </view>
 
-    <!-- 题目卡片 -->
-    <view v-if="currentQuestion" class="question-card card">
-      <!-- 分类标签 -->
-      <view class="category-tag tag tag-primary">{{ currentQuestion.category }}</view>
-
-      <!-- 题目标题 -->
-      <view class="question-title">{{ currentQuestion.title }}</view>
-
-      <!-- 答案区域 -->
-      <view class="answer-section">
-        <view class="answer-item">
-          <text class="answer-label">📌 答案要点</text>
-          <MarkdownRenderer :content="currentQuestion.keyPoints" />
-        </view>
-
-        <view class="answer-item">
-          <text class="answer-label">📝 详细答案</text>
-          <MarkdownRenderer :content="currentQuestion.detailAnswer" />
-        </view>
-
-        <view class="answer-item">
-          <text class="answer-label">🔬 底层原理</text>
-          <MarkdownRenderer :content="currentQuestion.principle" />
-        </view>
-
-        <view class="answer-item">
-          <text class="answer-label">💡 实际运用</text>
-          <MarkdownRenderer :content="currentQuestion.practicalUse" />
-        </view>
-
-        <view v-if="currentQuestion.codeExample" class="answer-item">
-          <text class="answer-label">💻 代码示例</text>
-          <MarkdownRenderer :content="currentQuestion.codeExample" />
-        </view>
-      </view>
-
-      <!-- 操作按钮 -->
-      <view class="action-buttons">
-        <button class="action-btn" @tap="toggleCollect">
-          {{ currentQuestion.isCollected ? '取消收藏' : '收藏' }}
-        </button>
-        <button class="action-btn" @tap="toggleMaster">
-          {{ currentQuestion.isMastered ? '取消掌握' : '已掌握' }}
-        </button>
-        <button class="action-btn" @tap="addNote">备注</button>
-      </view>
+    <!-- 左侧导航按钮 -->
+    <view class="nav-btn-left" :class="{ disabled: currentIndex === 0 }" @tap="prevQuestion">
+      <text class="nav-icon">‹</text>
     </view>
 
-    <!-- 导航按钮 -->
-    <view class="nav-buttons">
-      <button class="nav-btn" :disabled="currentIndex === 0" @tap="prevQuestion">
-        上一题
+    <!-- 右侧导航按钮 -->
+    <view class="nav-btn-right" :class="{ disabled: currentIndex === questions.length - 1 }" @tap="nextQuestion">
+      <text class="nav-icon">›</text>
+    </view>
+
+    <!-- 题目卡片容器 - 支持滑动 -->
+    <swiper 
+      class="question-swiper" 
+      :current="currentIndex" 
+      @change="onSwiperChange"
+      :duration="300"
+      :disable-touch="questions.length <= 1"
+    >
+      <swiper-item v-for="(question, index) in questions" :key="question._id">
+        <view v-if="Math.abs(index - currentIndex) <= 1" class="question-card card">
+          <!-- 分类标签 -->
+          <view class="category-tag tag tag-primary">{{ question.category }}</view>
+
+          <!-- 题目标题 -->
+          <view class="question-title">{{ question.title }}</view>
+
+          <!-- 答案区域 -->
+          <view class="answer-section">
+            <view class="answer-item">
+              <text class="answer-label">📌 答案要点</text>
+              <MarkdownRenderer :content="question.keyPoints" />
+            </view>
+
+            <view class="answer-item">
+              <text class="answer-label">📝 详细答案</text>
+              <MarkdownRenderer :content="question.detailAnswer" />
+            </view>
+
+            <view class="answer-item">
+              <text class="answer-label">🔬 底层原理</text>
+              <MarkdownRenderer :content="question.principle" />
+            </view>
+
+            <view class="answer-item">
+              <text class="answer-label">💡 实际运用</text>
+              <MarkdownRenderer :content="question.practicalUse" />
+            </view>
+
+            <view v-if="question.codeExample" class="answer-item">
+              <text class="answer-label">💻 代码示例</text>
+              <MarkdownRenderer :content="question.codeExample" />
+            </view>
+          </view>
+
+          <!-- 操作按钮 -->
+          <view class="action-buttons">
+            <button class="action-btn" @tap="toggleCollect(question)">
+              {{ question.isCollected ? '取消收藏' : '收藏' }}
+            </button>
+            <button class="action-btn" @tap="toggleMaster(question)">
+              {{ question.isMastered ? '取消掌握' : '已掌握' }}
+            </button>
+            <button class="action-btn" @tap="addNote(question)">备注</button>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <!-- 底部导航按钮 -->
+    <view class="bottom-nav-buttons">
+      <button class="bottom-nav-btn" :disabled="currentIndex === 0" @tap="prevQuestion">
+        ‹ 上一题
       </button>
-      <button class="nav-btn" :disabled="currentIndex === questions.length - 1" @tap="nextQuestion">
-        下一题
+      <button class="bottom-nav-btn" :disabled="currentIndex === questions.length - 1" @tap="nextQuestion">
+        下一题 ›
       </button>
     </view>
 
@@ -147,12 +167,17 @@ const nextQuestion = () => {
   }
 }
 
+// 滑动切换题目
+const onSwiperChange = (e: any) => {
+  currentIndex.value = e.detail.current
+}
+
 // 切换收藏状态
-const toggleCollect = async () => {
+const toggleCollect = async (question: Question) => {
   try {
-    const newStatus = !currentQuestion.value.isCollected
-    await updateQuestionStatus(currentQuestion.value._id, { isCollected: newStatus })
-    currentQuestion.value.isCollected = newStatus
+    const newStatus = !question.isCollected
+    await updateQuestionStatus(question._id, { isCollected: newStatus })
+    question.isCollected = newStatus
     uni.showToast({
       title: newStatus ? '收藏成功' : '取消收藏',
       icon: 'success'
@@ -163,11 +188,11 @@ const toggleCollect = async () => {
 }
 
 // 切换掌握状态
-const toggleMaster = async () => {
+const toggleMaster = async (question: Question) => {
   try {
-    const newStatus = !currentQuestion.value.isMastered
-    await updateQuestionStatus(currentQuestion.value._id, { isMastered: newStatus })
-    currentQuestion.value.isMastered = newStatus
+    const newStatus = !question.isMastered
+    await updateQuestionStatus(question._id, { isMastered: newStatus })
+    question.isMastered = newStatus
     uni.showToast({
       title: newStatus ? '标记为已掌握' : '取消掌握',
       icon: 'success'
@@ -178,17 +203,17 @@ const toggleMaster = async () => {
 }
 
 // 添加备注
-const addNote = () => {
+const addNote = (question: Question) => {
   uni.showModal({
     title: '添加备注',
     editable: true,
     placeholderText: '请输入备注内容',
-    content: currentQuestion.value.note || '',
+    content: question.note || '',
     success: async (res) => {
       if (res.confirm) {
         try {
-          await updateQuestionStatus(currentQuestion.value._id, { note: res.content })
-          currentQuestion.value.note = res.content
+          await updateQuestionStatus(question._id, { note: res.content })
+          question.note = res.content
           uni.showToast({
             title: '备注成功',
             icon: 'success'
@@ -219,6 +244,56 @@ onLoad((options: any) => {
 <style scoped>
 .container {
   padding: 20rpx;
+  position: relative;
+}
+
+/* 左右侧导航按钮 */
+.nav-btn-left,
+.nav-btn-right {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 80rpx;
+  height: 80rpx;
+  background-color: rgba(64, 158, 255, 0.9);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: all 0.3s ease;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+}
+
+.nav-btn-left {
+  left: 20rpx;
+}
+
+.nav-btn-right {
+  right: 20rpx;
+}
+
+.nav-btn-left.disabled,
+.nav-btn-right.disabled {
+  background-color: rgba(192, 196, 204, 0.6);
+  pointer-events: none;
+}
+
+.nav-icon {
+  font-size: 40rpx;
+  color: #ffffff;
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* 滑动容器 */
+.question-swiper {
+  height: calc(100vh - 200rpx);
+  margin-bottom: 20rpx;
+}
+
+.question-swiper swiper-item {
+  padding: 0 20rpx;
 }
 
 /* 进度条 */
@@ -437,6 +512,36 @@ onLoad((options: any) => {
 .nav-btn:disabled {
   background-color: #c0c4cc;
   color: #ffffff;
+}
+
+/* 底部导航按钮 */
+.bottom-nav-buttons {
+  display: flex;
+  gap: 20rpx;
+  position: fixed;
+  bottom: 20rpx;
+  left: 20rpx;
+  right: 20rpx;
+  z-index: 50;
+}
+
+.bottom-nav-btn {
+  flex: 1;
+  background-color: #409EFF;
+  color: #ffffff;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(64, 158, 255, 0.3);
+}
+
+.bottom-nav-btn:disabled {
+  background-color: #c0c4cc;
+  color: #ffffff;
+  box-shadow: none;
 }
 
 /* 加载状态 */
