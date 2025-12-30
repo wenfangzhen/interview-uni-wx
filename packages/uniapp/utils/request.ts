@@ -4,15 +4,15 @@ import { handleNetworkError, handleAuthError, handleBusinessError } from './erro
 let BASE_URL = ''
 
 // #ifdef H5
-BASE_URL = '/api'
+BASE_URL = import.meta.env?.VITE_API_BASE_URL || 'http://localhost:3000/api'
 // #endif
 
 // #ifdef MP-WEIXIN || MP-ALIPAY || MP-BAIDU || MP-TOUTIAO
-BASE_URL = 'https://your-api-domain.com/api'
+BASE_URL = 'http://localhost:3000/api'
 // #endif
 
 // #ifdef APP-PLUS
-BASE_URL = 'https://your-api-domain.com/api'
+BASE_URL = 'http://localhost:3000/api'
 // #endif
 
 interface RequestOptions {

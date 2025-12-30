@@ -75,9 +75,9 @@ const loadStats = async () => {
       getMasteredQuestions(),
       getCollectedQuestions()
     ])
-    stats.value.total = totalRes.pagination.total
-    stats.value.mastered = masteredRes.length
-    stats.value.collected = collectedRes.length
+    stats.value.total = (totalRes as any).pagination?.total || 0
+    stats.value.mastered = (masteredRes as any[]).length || 0
+    stats.value.collected = (collectedRes as any[]).length || 0
   } catch (error) {
     console.error('加载统计失败:', error)
   }

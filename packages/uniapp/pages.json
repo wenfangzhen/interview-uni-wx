@@ -87,20 +87,20 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-				"iconPath": "/static/tabbar/home.png",
-				"selectedIconPath": "/static/tabbar/home.png",
+				"iconPath": "static/tabbar/home.png",
+				"selectedIconPath": "static/tabbar/home.png",
         "text": "首页"
       },
       {
         "pagePath": "pages/category/category",
-				"iconPath": "/static/tabbar/category.png",
-				"selectedIconPath": "/static/tabbar/category.png",
+				"iconPath": "static/tabbar/category.png",
+				"selectedIconPath": "static/tabbar/category.png",
         "text": "分类"
       },
       {
         "pagePath": "pages/profile/profile",
-				"iconPath": "/static/tabbar/profile.png",
-				"selectedIconPath": "/static/tabbar/profile.png",
+				"iconPath": "static/tabbar/profile.png",
+				"selectedIconPath": "static/tabbar/profile.png",
         "text": "我的"
       }
     ]
