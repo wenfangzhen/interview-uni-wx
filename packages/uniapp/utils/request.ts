@@ -39,14 +39,14 @@ export function request<T = any>(options: RequestOptions): Promise<T> {
     let requestData = options.data
 
     if (options.method === 'GET' && options.data) {
-      // GET请求将参数拼接到URL中
-      const params = new URLSearchParams()
+      // GET请求将参数拼接到URL中 - 兼容微信小程序
+      const queryParams: string[] = []
       Object.keys(options.data).forEach(key => {
         if (options.data[key] !== undefined && options.data[key] !== null) {
-          params.append(key, String(options.data[key]))
+          queryParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(options.data[key]))}`)
         }
       })
-      const queryString = params.toString()
+      const queryString = queryParams.join('&')
       if (queryString) {
         url += (url.includes('?') ? '&' : '?') + queryString
       }
